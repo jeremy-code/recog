@@ -17,6 +17,12 @@ pub enum RecogError {
         #[source]
         source: std::io::Error,
     },
+
+    #[error("{file}:{line}: JavaScript error: {message}")]
+    JsEval { file: String, line: usize, message: String },
+
+    #[error("{file}:{line}: {message}")]
+    UserError { file: String, line: usize, message: String },
 }
 
 impl RecogError {
