@@ -18,11 +18,23 @@ pub enum RecogError {
         source: std::io::Error,
     },
 
+    #[error("{file}:{line}: {message}")]
+    Parse { file: String, line: usize, message: String },
+
+    #[error("{file}:{line}: checksum mismatch (expected {expected}, got {actual})")]
+    ChecksumMismatch { file: String, line: usize, expected: String, actual: String },
+
+    #[error("{file}:{line}: missing checksum on non-empty generated output")]
+    ChecksumMissing { file: String, line: usize },
+
     #[error("{file}:{line}: JavaScript error: {message}")]
     JsEval { file: String, line: usize, message: String },
 
     #[error("{file}:{line}: {message}")]
     UserError { file: String, line: usize, message: String },
+
+    #[error("path escapes sandbox root: {0}")]
+    SandboxViolation(PathBuf),
 }
 
 impl RecogError {
