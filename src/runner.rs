@@ -35,10 +35,9 @@ pub fn run(options: &RecogOptions) -> Result<()> {
         }
     }
 
-    if options.output.is_some() && (paths.len() > 1 || file_paths.iter().any(|path| path.is_dir()))
-    {
+    if options.output.is_some() && (file_paths.iter().any(|path| path.is_dir())) {
         return Err(RecogError::InvalidOption(
-            "-o/--output can only be used with a single input file or stdin".to_owned(),
+            "-o/--output cannot be used with directory inputs".to_owned(),
         ));
     }
 
