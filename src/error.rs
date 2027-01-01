@@ -2,10 +2,15 @@ use std::{path::PathBuf, process::ExitCode};
 
 use thiserror::Error;
 
-/// Result alias used across `jog`.
+use crate::error::RecogError::CheckError;
+
+/// Exit code returned when `--check` detects out-of-date generated output (matches `cog`).
+pub const EXIT_CODE_CHECK_FAILED: u8 = 5;
+
+/// Result alias used across `recog`.
 pub type Result<T> = std::result::Result<T, RecogError>;
 
-/// Top-level error type for `jog`.
+/// Top-level error type for `recog`.
 #[derive(Debug, Error)]
 pub enum RecogError {
     #[error("invalid CLI option: {0}")]
@@ -35,13 +40,19 @@ pub enum RecogError {
 
     #[error("path escapes sandbox root: {0}")]
     SandboxViolation(PathBuf),
+
+    #[error("check failed: {} file(s) out of date", .0.len())]
+    CheckError(Vec<PathBuf>),
 }
 
 impl RecogError {
     /// Maps an error to a process exit code.
     #[must_use]
-    pub const fn exit_code(&self) -> ExitCode {
-        ExitCode::FAILURE
+    pub fn exit_code(&self) -> ExitCode {
+        match self {
+            CheckError(_) => ExitCode::from(EXIT_CODE_CHECK_FAILED),
+            _ => ExitCode::FAILURE,
+        }
     }
 
     #[must_use]
