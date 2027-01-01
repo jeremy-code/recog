@@ -2,9 +2,11 @@
 
 <!-- Link references -->
 
+[github-actions]: https://www.github.com/jeremy-code/recog/actions/workflows/ci.yml
+[github-actions-badge]: https://www.github.com/jeremy-code/recog/actions/workflows/ci.yml/badge.svg
 [license-badge]: https://img.shields.io/github/license/jeremy-code/recog
 
-[![License][license-badge]](LICENSE)
+[![GitHub Actions][github-actions-badge]][github-actions] [![License][license-badge]](LICENSE)
 
 ## License
 
