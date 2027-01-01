@@ -1,5 +1,6 @@
 use assert_cmd::Command;
 use predicates::prelude::*;
+use tempfile::tempdir;
 
 #[test]
 fn prints_help() {
@@ -24,4 +25,16 @@ fn stdin_to_stdout_implicit_and_dash() {
         .assert()
         .success()
         .stdout(expected);
+}
+
+#[test]
+fn file() {
+    let dir = tempdir().expect("create tempdir");
+    let input_path = dir.path().join("in.md");
+
+    std::fs::write(&input_path, include_str!("fixtures/example.md")).unwrap();
+
+    let expected = include_str!("fixtures/example.md");
+
+    Command::cargo_bin("recog").unwrap().arg(&input_path).assert().success().stdout(expected);
 }

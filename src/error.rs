@@ -1,0 +1,24 @@
+use std::path::PathBuf;
+
+use thiserror::Error;
+
+/// Result alias used across `jog`.
+pub type Result<T> = std::result::Result<T, RecogError>;
+
+/// Top-level error type for `jog`.
+#[derive(Debug, Error)]
+pub enum RecogError {
+    #[error("I/O error for {path}: {source}")]
+    Io {
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+}
+
+impl RecogError {
+    #[must_use]
+    pub const fn from_io_error(error: std::io::Error, path: PathBuf) -> Self {
+        Self::Io { path, source: error }
+    }
+}
