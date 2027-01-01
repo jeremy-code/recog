@@ -2,6 +2,7 @@ pub mod cli;
 pub mod error;
 pub mod options;
 pub mod runner;
+pub mod whitespace;
 
 use std::process::ExitCode;
 
