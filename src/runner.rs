@@ -7,8 +7,8 @@ use std::{
 use ignore::WalkBuilder;
 
 use crate::{
+    cli::RecogOptions,
     error::{RecogError, Result},
-    options::RecogOptions,
 };
 
 /// # Errors

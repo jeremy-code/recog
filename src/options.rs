@@ -1,32 +1,53 @@
-use std::path::PathBuf;
+use std::fmt;
+use std::str::FromStr;
 
-use crate::cli::Opts;
 use crate::error::{RecogError, Result};
 
-/// Resolved runtime configuration for `jog`.
-#[derive(Clone, Debug, Default)]
-pub struct RecogOptions {
-    pub files: Vec<PathBuf>,
-    pub output: Option<PathBuf>,
-    pub hidden: bool,
-    pub no_ignore: bool,
+/// Default marker strings matching the `cog` specification.
+pub const DEFAULT_START_MARKER: &str = "[[[recog";
+pub const DEFAULT_END_CODE_MARKER: &str = "]]]";
+pub const DEFAULT_END_OUT_MARKER: &str = "[[[end]]]";
+
+/// Delimiter tokens recognized by the marker parser.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Markers {
+    pub start: String,
+    pub end_code: String,
+    pub end_out: String,
 }
 
-impl TryFrom<Opts> for RecogOptions {
-    type Error = RecogError;
-
-    fn try_from(cli: Opts) -> Result<Self> {
-        if cli.output.is_some() && cli.files.len() > 1 {
-            return Err(RecogError::InvalidOption(
-                "-o/--output can only be used with a single input file or stdin".to_owned(),
-            ));
+impl Default for Markers {
+    fn default() -> Self {
+        Self {
+            start: DEFAULT_START_MARKER.to_owned(),
+            end_code: DEFAULT_END_CODE_MARKER.to_owned(),
+            end_out: DEFAULT_END_OUT_MARKER.to_owned(),
         }
+    }
+}
+
+impl FromStr for Markers {
+    type Err = RecogError;
+
+    fn from_str(s: &str) -> Result<Self> {
+        let parts = s.split_whitespace().collect::<Vec<_>>();
+        let [start, end_code, end_out] = parts.as_slice() else {
+            return Err(RecogError::InvalidOption(format!(
+                "--markers requires exactly 3 space-separated tokens, got {}",
+                parts.len()
+            )));
+        };
 
         Ok(Self {
-            files: cli.files,
-            output: cli.output,
-            hidden: cli.hidden,
-            no_ignore: cli.no_ignore,
+            start: (*start).to_owned(),
+            end_code: (*end_code).to_owned(),
+            end_out: (*end_out).to_owned(),
         })
+    }
+}
+
+impl fmt::Display for Markers {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {} {}", self.start, self.end_code, self.end_out)
     }
 }

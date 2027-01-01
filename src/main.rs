@@ -8,11 +8,10 @@ use std::process::ExitCode;
 
 use clap::Parser;
 
-use crate::cli::Opts;
-use crate::options::RecogOptions;
+use crate::cli::RecogOptions;
 
 fn main() -> ExitCode {
-    let options = match RecogOptions::try_from(Opts::parse()) {
+    let options = match RecogOptions::parse().validate() {
         Ok(opts) => opts,
         Err(err) => {
             eprintln!("recog: {err}");

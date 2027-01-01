@@ -2,11 +2,20 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
+use crate::{
+    error::{RecogError, Result},
+    options::Markers,
+};
+
 #[derive(Parser)]
 #[command(name = "recog", version, about)]
-pub struct Opts {
+pub struct RecogOptions {
     /// Files/directories to process. Defaults to stdin.
     pub files: Vec<PathBuf>,
+
+    /// Three space-separated custom markers: `"START END_CODE END_OUT"`.
+    #[arg(long = "markers", value_name = "MARKERS", default_value_t = Markers::default())]
+    pub markers: Markers,
 
     /// Write output to a file instead of stdout (single input only).
     #[arg(short = 'o', long = "output", value_name = "FILE")]
@@ -19,4 +28,18 @@ pub struct Opts {
     /// Do not respect `.gitignore`, `.ignore`, or global ignore files when scanning recursively.
     #[arg(long = "no-ignore")]
     pub no_ignore: bool,
+}
+
+impl RecogOptions {
+    /// # Errors
+    /// Returns invalid option errors.
+    pub fn validate(self) -> Result<Self> {
+        if self.output.is_some() && self.files.len() > 1 {
+            return Err(RecogError::InvalidOption(
+                "-o/--output can only be used with a single input file or stdin".to_owned(),
+            ));
+        }
+
+        Ok(self)
+    }
 }
