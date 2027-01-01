@@ -8,6 +8,9 @@ pub type Result<T> = std::result::Result<T, RecogError>;
 /// Top-level error type for `jog`.
 #[derive(Debug, Error)]
 pub enum RecogError {
+    #[error("invalid CLI option: {0}")]
+    InvalidOption(String),
+
     #[error("I/O error for {path}: {source}")]
     Io {
         path: PathBuf,

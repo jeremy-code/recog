@@ -9,6 +9,12 @@ use crate::{cli::Opts, error::RecogError, error::Result};
 /// # Errors
 /// Returns I/O errors.
 pub fn run(options: &Opts) -> Result<()> {
+    if options.output.is_some() && options.files.len() > 1 {
+        return Err(RecogError::InvalidOption(
+            "-o/--output can only be used with a single input file or stdin".to_owned(),
+        ));
+    }
+
     let stdin_path = PathBuf::from("-");
     let paths =
         if options.files.is_empty() { std::slice::from_ref(&stdin_path) } else { &options.files };
@@ -26,6 +32,13 @@ pub fn run(options: &Opts) -> Result<()> {
                 path.to_path_buf(),
             ));
         }
+    }
+
+    if options.output.is_some() && (paths.len() > 1 || file_paths.iter().any(|path| path.is_dir()))
+    {
+        return Err(RecogError::InvalidOption(
+            "-o/--output can only be used with a single input file or stdin".to_owned(),
+        ));
     }
 
     for path in paths {
