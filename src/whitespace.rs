@@ -28,6 +28,20 @@ pub fn dedent(text: &str) -> String {
     output
 }
 
+/// Strips the common leading whitespace prefix for each line in `lines`.
+#[must_use]
+pub fn dedent_lines<'a>(lines: &[&'a str]) -> Vec<&'a str> {
+    let prefix = common_whitespace_prefix(lines);
+    lines
+        .iter()
+        .map(
+            |&line| {
+                if line.trim().is_empty() { "" } else { line.strip_prefix(prefix).unwrap_or(line) }
+            },
+        )
+        .collect()
+}
+
 /// Removes leading and trailing blank lines from `text`.
 #[must_use]
 pub fn trim_blank_lines(text: &str) -> String {
@@ -73,7 +87,7 @@ fn shared_prefix<'a>(a: &'a str, b: &str) -> &'a str {
 
 #[cfg(test)]
 mod tests {
-    use super::{common_whitespace_prefix, dedent, trim_blank_lines};
+    use super::{common_whitespace_prefix, dedent, dedent_lines, trim_blank_lines};
 
     #[test]
     fn test_common_whitespace_prefix() {
@@ -97,6 +111,22 @@ mod tests {
             ("\ta\n\t\tb", "a\n\tb"),
         ] {
             assert_eq!(dedent(input), expected);
+        }
+    }
+
+    #[test]
+    fn test_dedent_lines() {
+        for (input, expected) in [
+            (&["    a", "    b"][..], &["a", "b"][..]),
+            (&["  a", "    b"][..], &["a", "  b"][..]),
+            (&["\t\ta", "\t\tb"][..], &["a", "b"][..]),
+            (&["    a", "", "   ", "    b"][..], &["a", "", "", "b"][..]),
+            (&["    a", "        b"][..], &["a", "    b"][..]),
+            (&["a", "    b"][..], &["a", "    b"][..]),
+            (&["", "   ", "\t"][..], &["", "", ""][..]),
+            (&[][..], &[][..]),
+        ] {
+            assert_eq!(dedent_lines(input), expected);
         }
     }
 
