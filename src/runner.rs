@@ -6,17 +6,14 @@ use std::{
 
 use ignore::WalkBuilder;
 
-use crate::{cli::Opts, error::RecogError, error::Result};
+use crate::{
+    error::{RecogError, Result},
+    options::RecogOptions,
+};
 
 /// # Errors
 /// Returns I/O errors.
-pub fn run(options: &Opts) -> Result<()> {
-    if options.output.is_some() && options.files.len() > 1 {
-        return Err(RecogError::InvalidOption(
-            "-o/--output can only be used with a single input file or stdin".to_owned(),
-        ));
-    }
-
+pub fn run(options: &RecogOptions) -> Result<()> {
     let stdin_path = PathBuf::from("-");
     let paths =
         if options.files.is_empty() { std::slice::from_ref(&stdin_path) } else { &options.files };
@@ -65,7 +62,7 @@ enum InputTarget {
 
 fn walk_files<'a>(
     paths: &'a [&'a Path],
-    options: &'a Opts,
+    options: &'a RecogOptions,
 ) -> impl Iterator<Item = Result<InputTarget>> + Send + 'a {
     // Only deduplicate when multiple paths are passed; a single non-symlink walk is unique.
     let mut seen = (paths.len() > 1).then(HashSet::new);
@@ -135,7 +132,7 @@ fn read_target(target: &InputTarget) -> Result<Option<String>> {
 }
 
 /// Process [`InputTarget`] as a recog input target.
-fn process_target(target: &InputTarget, options: &Opts) -> Result<()> {
+fn process_target(target: &InputTarget, options: &RecogOptions) -> Result<()> {
     let Some(input) = read_target(target)? else {
         // File in directory failed to be read, ignore.
         return Ok(());
