@@ -1,4 +1,3 @@
-pub mod cli;
 pub mod engine;
 pub mod error;
 pub mod options;
@@ -9,21 +8,13 @@ use std::process::ExitCode;
 
 use clap::Parser;
 
-use crate::cli::RecogOptions;
+use crate::options::RecogOptions;
 
 fn main() -> ExitCode {
-    let options = match RecogOptions::parse().validate() {
-        Ok(opts) => opts,
-        Err(err) => {
-            eprintln!("recog: {err}");
-            return err.exit_code();
-        }
-    };
-
-    match runner::run(&options) {
+    match runner::run(&RecogOptions::parse()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
-            eprintln!("recog: {err}");
+            eprintln!("jog: {err}");
             err.exit_code()
         }
     }

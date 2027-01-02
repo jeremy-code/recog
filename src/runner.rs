@@ -7,8 +7,8 @@ use std::{
 use ignore::WalkBuilder;
 
 use crate::{
-    cli::RecogOptions,
     error::{RecogError, Result},
+    options::RecogOptions,
 };
 
 /// # Errors
@@ -35,12 +35,18 @@ pub fn run(options: &RecogOptions) -> Result<()> {
         }
     }
 
-    if options.output.is_some() && (file_paths.iter().any(|path| path.is_dir())) {
-        return Err(RecogError::InvalidOption(
-            "-o/--output cannot be used with directory inputs".to_owned(),
-        ));
+    if options.output.is_some() {
+        if paths.len() > 1 {
+            return Err(RecogError::InvalidOption(
+                "-o/--output can only be used with a single input file or stdin".to_owned(),
+            ));
+        }
+        if file_paths.iter().any(|path| path.is_dir()) {
+            return Err(RecogError::InvalidOption(
+                "-o/--output cannot be used with directory inputs".to_owned(),
+            ));
+        }
     }
-
     let targets = has_stdin
         .then_some(Ok(InputTarget::Stdin))
         .into_iter()
