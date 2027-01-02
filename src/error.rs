@@ -3,7 +3,7 @@ use std::{fmt::Write as _, path::PathBuf, process::ExitCode};
 use thiserror::Error;
 
 /// Exit code returned when `--check` detects out-of-date generated output (matches `cog`).
-pub const EXIT_CODE_CHECK_FAILED: u8 = 5;
+const EXIT_CODE_CHECK_FAILED: u8 = 5;
 
 /// Result alias used across `recog`.
 pub type Result<T> = std::result::Result<T, RecogError>;
@@ -63,9 +63,9 @@ fn format_check_failed(files: &[PathBuf]) -> String {
     if let [single] = files {
         return format!("{} is out of date", single.display());
     }
-    let mut out = format!("{} files are out of date:", files.len());
+    let mut output = format!("{} files are out of date:", files.len());
     for path in files {
-        let _ = write!(out, "\n  {}", path.display());
+        let _ = write!(output, "\n  {}", path.display());
     }
-    out
+    output
 }

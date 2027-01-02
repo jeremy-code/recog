@@ -17,7 +17,7 @@ pub trait JsEngine {
     /// Evaluates JavaScript source belonging to `filename`, starting at 1-based `line_offset`.
     ///
     /// # Errors
-    /// Returns [`crate::error::RecogError::JsEval`] or [`crate::error::recogError::UserError`] on failure.
+    /// Returns [`crate::error::RecogError::JsEval`] or [`crate::error::RecogError::UserError`] on failure.
     fn eval(&mut self, code: &str, filename: &str, line_offset: usize) -> Result<()>;
 
     /// Returns the output emitted by `recog.out` / `recog.outl` during the last `eval`.
