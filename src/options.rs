@@ -113,5 +113,5 @@ fn parse_global(s: &str) -> std::result::Result<(String, String), String> {
   if key.is_empty() {
     return Err(format!("-D variable name cannot be empty in `{s}`"));
   }
-  Ok((key.to_string(), value.to_string()))
+  Ok((key.to_owned(), value.to_owned()))
 }

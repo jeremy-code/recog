@@ -18,7 +18,7 @@ pub fn run(options: &RecogOptions) -> Result<()> {
   let paths =
     if options.files.is_empty() { std::slice::from_ref(&stdin_path) } else { &options.files };
 
-  let has_stdin = paths.iter().any(|path: &PathBuf| path.as_os_str() == "-");
+  let has_stdin = paths.iter().any(|path| path.as_os_str() == "-");
   if options.replace && has_stdin {
     return Err(RecogError::InvalidOption(
       "-r/--replace cannot be used with stdin (`-`)".to_owned(),

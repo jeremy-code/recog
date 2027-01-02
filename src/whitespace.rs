@@ -76,12 +76,12 @@ mod tests {
   #[test]
   fn test_common_whitespace_prefix() {
     for (input, expected) in [
-      (&["    a", "    b"][..], "    "),
-      (&["  a", "    b"][..], "  "),
-      (&["  a", "\tb"][..], ""),
-      (&["    a", "", "   ", "\t", "    b"][..], "    "),
+      (vec!["    a", "    b"], "    "),
+      (vec!["  a", "    b"], "  "),
+      (vec!["  a", "\tb"], ""),
+      (vec!["    a", "", "   ", "\t", "    b"], "    "),
     ] {
-      assert_eq!(common_whitespace_prefix(input), expected);
+      assert_eq!(common_whitespace_prefix(&input), expected);
     }
   }
 

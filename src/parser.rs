@@ -92,8 +92,7 @@ where
           let after_start = start_pos + markers.start.len();
 
           if let Some(rel_end) = line_body[after_start..].find(&markers.end_code) {
-            // `[[[recog` precedes ``]]]`` in this line; switch to
-            // [`ParserState::InOutput`].
+            // `[[[recog` precedes ``]]]`` in this line; switch to [`ParserState::InOutput`].
             let inline_code = &line_body[after_start..after_start + rel_end];
             ParserState::InOutput {
               code: CodeBlock {
@@ -118,8 +117,8 @@ where
         }
       }
       ParserState::InCode(mut block) => {
-        // Either someone is attempting to nest code blocks (for one layer deep, they should
-        // use custom markers) or [`Markers::end_code`] is missing (i.e. `[[[recog [[[end]]]`).
+        // Either someone is attempting to nest code blocks (for one layer deep, they should use
+        // custom markers) or [`Markers::end_code`] is missing (i.e. `[[[recog [[[end]]]`).
         if line_body.contains(&markers.start) || line_body.contains(&markers.end_out) {
           return Err(RecogError::Parse {
             file: filename.to_owned(),
@@ -179,9 +178,9 @@ where
 
   match state {
     ParserState::Outside => Ok(Cow::Owned(output)),
-    ParserState::InCode(block) => Err(RecogError::Parse {
+    ParserState::InCode(code) => Err(RecogError::Parse {
       file: filename.to_owned(),
-      line: block.start_line,
+      line: code.start_line,
       message: format!("unterminated generator block (missing `{}`)", markers.end_code),
     }),
     ParserState::InOutput { code, .. } => Err(RecogError::Parse {
