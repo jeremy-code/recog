@@ -1,8 +1,6 @@
-use std::{path::PathBuf, process::ExitCode};
+use std::{fmt::Write as _, path::PathBuf, process::ExitCode};
 
 use thiserror::Error;
-
-use crate::error::RecogError::CheckError;
 
 /// Exit code returned when `--check` detects out-of-date generated output (matches `cog`).
 pub const EXIT_CODE_CHECK_FAILED: u8 = 5;
@@ -41,8 +39,8 @@ pub enum RecogError {
     #[error("path escapes sandbox root: {0}")]
     SandboxViolation(PathBuf),
 
-    #[error("check failed: {} file(s) out of date", .0.len())]
-    CheckError(Vec<PathBuf>),
+    #[error("{}", format_check_failed(.0))]
+    CheckFailed(Vec<PathBuf>),
 }
 
 impl RecogError {
@@ -50,7 +48,7 @@ impl RecogError {
     #[must_use]
     pub fn exit_code(&self) -> ExitCode {
         match self {
-            CheckError(_) => ExitCode::from(EXIT_CODE_CHECK_FAILED),
+            Self::CheckFailed(_) => ExitCode::from(EXIT_CODE_CHECK_FAILED),
             _ => ExitCode::FAILURE,
         }
     }
@@ -59,4 +57,15 @@ impl RecogError {
     pub const fn from_io_error(error: std::io::Error, path: PathBuf) -> Self {
         Self::Io { path, source: error }
     }
+}
+
+fn format_check_failed(files: &[PathBuf]) -> String {
+    if let [single] = files {
+        return format!("{} is out of date", single.display());
+    }
+    let mut out = format!("{} files are out of date:", files.len());
+    for path in files {
+        let _ = write!(out, "\n  {}", path.display());
+    }
+    out
 }
