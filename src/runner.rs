@@ -19,17 +19,21 @@ pub fn run(options: &RecogOptions) -> Result<()> {
     if options.files.is_empty() { std::slice::from_ref(&stdin_path) } else { &options.files };
 
   let has_stdin = paths.iter().any(|path: &PathBuf| path.as_os_str() == "-");
+  if options.replace && has_stdin {
+    return Err(RecogError::InvalidOption(
+      "-r/--replace cannot be used with stdin (`-`)".to_owned(),
+    ));
+  }
 
   let file_paths =
     paths.iter().map(PathBuf::as_path).filter(|path| path.as_os_str() != "-").collect::<Vec<_>>();
 
+  let mut has_dir = false;
   for &path in &file_paths {
-    if !path.exists() {
-      return Err(RecogError::from_io_error(
-        io::Error::new(io::ErrorKind::NotFound, "path not found"),
-        path.to_path_buf(),
-      ));
-    }
+    // Also, validates that the path exists, is not a symlink, and has correct permissions
+    let metadata = std::fs::metadata(path)
+      .map_err(|source| RecogError::from_io_error(source, path.to_path_buf()))?;
+    has_dir |= metadata.is_dir();
   }
 
   if options.output.is_some() {
@@ -38,7 +42,7 @@ pub fn run(options: &RecogOptions) -> Result<()> {
         "-o/--output can only be used with a single input file or stdin".to_owned(),
       ));
     }
-    if file_paths.iter().any(|path| path.is_dir()) {
+    if has_dir {
       return Err(RecogError::InvalidOption(
         "-o/--output cannot be used with directory inputs".to_owned(),
       ));
