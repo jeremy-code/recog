@@ -100,6 +100,7 @@ fn walk_files<'a>(
         if !entry.file_type().is_some_and(|file_type| file_type.is_file()) {
             return None;
         }
+        let from_dir = entry.depth() > 0;
         let path = entry.into_path();
 
         if let Some(ref mut seen) = seen
@@ -107,7 +108,6 @@ fn walk_files<'a>(
         {
             return None;
         }
-        let from_dir = !paths.iter().any(|&p| p == path);
         Some(Ok(InputTarget::File { path, from_dir }))
     })
 }
@@ -135,7 +135,6 @@ fn read_target(target: &InputTarget) -> Result<Option<String>> {
         }
     }
 }
-
 /// Process [`InputTarget`] as a recog input target.
 fn process_target(target: &InputTarget, options: &RecogOptions) -> Result<()> {
     let Some(input) = read_target(target)? else {
