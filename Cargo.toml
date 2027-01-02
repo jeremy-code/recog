@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.99.0"
 description = "Static file code generator"
+readme = "README.md"
 repository = "https://github.com/jeremy-code/recog"
 license = "MIT"
 keywords = ["codegen", "cli"]
